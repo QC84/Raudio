@@ -10,4 +10,3 @@ inspect() |>
 plot_wave() |> 
 to_pcm() |> 
 play()
-wait_for_plots()

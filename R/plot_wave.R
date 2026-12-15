@@ -1,24 +1,21 @@
-# plot_wave(): two-panel plot of a signal (overview + zoom on the first cycles).
-# Pipe-friendly: opens a window and returns x unchanged.
-plot_wave <- function(x, zoom = 0.02, sampling_freq = .fs()) {
+# plot_wave(): interactive plot (signal + peak envelope) opened in the browser.
+# Drag to zoom, double-click to reset. Needs packages dygraphs and htmlwidgets.
+plot_wave <- function(x, sampling_freq = .fs(), block = 0.005) {
   .check_numeric(x)
-  .check_number(zoom, positive = TRUE)
-  s <- if (is.matrix(x)) x[, 1] else x                 # first channel
-  t <- (seq_along(s) - 1) / sampling_freq              # time in seconds
-  z <- t <= zoom
+  for (p in c("dygraphs", "htmlwidgets"))
+    if (!requireNamespace(p, quietly = TRUE))
+      stop("install.packages('", p, "') is needed for plot_wave()", call. = FALSE)
 
-  if (!interactive()) x11()                            # Rscript: open a window
-  op <- par(mfrow = c(2, 1), mar = c(4, 4, 2, 1))
-  plot(t, s, type = "l", ylim = c(-1, 1), xlab = "time (s)", ylab = "amplitude",
-       main = "Overview")
-  plot(t[z], s[z], type = "l", ylim = c(-1, 1), xlab = "time (s)", ylab = "amplitude",
-       main = sprintf("Zoom: first %g s", zoom))
-  par(op)
+  s   <- if (is.matrix(x)) x[, 1] else x
+  k   <- max(1, round(block * sampling_freq))           # samples per envelope block
+  env <- ave(abs(s), (seq_along(s) - 1) %/% k, FUN = max)   # peak per block, repeated
+  d   <- data.frame(time = (seq_along(s) - 1) / sampling_freq, signal = s, envelope = env)
+
+  w <- dygraphs::dygraph(d, xlab = "time (s)", ylab = "amplitude") |>
+    dygraphs::dyOptions(colors = c("steelblue", "red"), valueRange = c(-1.05, 1.05)) |>
+    dygraphs::dyRangeSelector()
+  f <- tempfile(fileext = ".html")
+  htmlwidgets::saveWidget(w, f, selfcontained = FALSE)   # FALSE: no pandoc needed
+  utils::browseURL(f)
   invisible(x)
-}
-
-# wait_for_plots(): keep Rscript alive until every plot window is closed.
-wait_for_plots <- function() {
-  if (!interactive()) while (!is.null(dev.list())) Sys.sleep(0.2)
-  invisible(NULL)
 }
