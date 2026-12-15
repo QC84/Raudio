@@ -12,7 +12,8 @@ plot_wave <- function(x, sampling_freq = .fs(), block = 0.005) {
   d   <- data.frame(time = (seq_along(s) - 1) / sampling_freq, signal = s, envelope = env)
 
   w <- dygraphs::dygraph(d, xlab = "time (s)", ylab = "amplitude") |>
-    dygraphs::dyOptions(colors = c("steelblue", "red"), valueRange = c(-1.05, 1.05)) |>
+    dygraphs::dyOptions(colors = c("steelblue", "red")) |>
+    dygraphs::dyAxis("y", valueRange = c(-1.05, 1.05)) |>
     dygraphs::dyRangeSelector()
   dir.create("plots", showWarnings = FALSE)             # outlives the R session
   f <- normalizePath(file.path("plots", "wave.html"), mustWork = FALSE)  # absolute path
