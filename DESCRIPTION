@@ -1,0 +1,10 @@
+Package: Raudio
+Title: Offline Audio Synthesis with R and PipeWire
+Version: 0.0.0.9000
+Authors@R: person("Quentin", "CORDEAU", role = c("aut", "cre"))
+Description: Phase-accumulation oscillators, envelopes and PCM output,
+    played through pw-play. Experimental.
+License: GPL-3
+Encoding: UTF-8
+Suggests: dygraphs, htmlwidgets, testthat (>= 3.0.0)
+Config/testthat/edition: 3
