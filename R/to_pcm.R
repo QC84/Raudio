@@ -1,0 +1,20 @@
+# to_pcm(): signal in [-1, 1] (vector = mono, matrix = one column per channel)
+# to raw interleaved little-endian PCM bytes. Format and channels are stored
+# as attributes so play() can read them.
+to_pcm <- function(x, format = c("s16", "s32", "f32"), channels = 1) {
+  format <- match.arg(format)
+  .check_numeric(x)
+  .check_number(channels, positive = TRUE)
+
+  m <- if (is.matrix(x)) x else matrix(x, nrow = length(x), ncol = channels)
+  if (ncol(m) != channels) stop("x has ", ncol(m), " columns but channels = ", channels, call. = FALSE)
+  if (any(abs(m) > 1)) warning("signal exceeds [-1, 1]: clipping", call. = FALSE)
+  m[] <- pmin(pmax(m, -1), 1)
+
+  v <- as.vector(t(m))   # interleave: L R L R ...
+  bytes <- switch(format,
+    s16 = writeBin(as.integer(round(v * 32767)),      raw(), size = 2, endian = "little"),
+    s32 = writeBin(as.integer(round(v * 2147483647)), raw(), size = 4, endian = "little"),
+    f32 = writeBin(v,                                 raw(), size = 4, endian = "little"))
+  structure(bytes, format = format, channels = channels)
+}
