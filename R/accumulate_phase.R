@@ -1,5 +1,5 @@
 accumulate_phase <- function(freq, duration = NULL,
-                             sampling_freq = 48000, phase0 = 0) {
+                             sampling_freq = .fs(), phase0 = 0) {
   .check_numeric(freq)
   .check_number(sampling_freq, positive = TRUE)
   .check_number(phase0)
