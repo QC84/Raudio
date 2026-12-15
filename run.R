@@ -7,5 +7,7 @@ wave_triangle() |>
 apply_adsr() |> 
 gain(0.3) |> 
 inspect() |> 
+plot_wave() |> 
 to_pcm() |> 
 play()
+wait_for_plots()
