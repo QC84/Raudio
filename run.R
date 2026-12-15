@@ -1,6 +1,8 @@
 invisible(lapply(list.files("R", pattern = "\\.R$", full.names = TRUE), source))
 
-accumulate_phase(310, duration = 1) |> 
+bpm <- 120
+
+accumulate_phase(note_to_freq("Eb4"), duration = beats_to_sec(2, bpm = bpm)) |> 
 wave_triangle() |> 
 apply_adsr() |> 
 gain(0.3) |> 
