@@ -9,15 +9,13 @@ play <- function(pcm, sampling_freq = .fs()) {
                  attr(pcm, "format"))
 
   message("[raudio] Playing... (", cmd, ")")
-  t0  <- Sys.time()
   con <- pipe(cmd, open = "wb")
   writeBin(as.vector(pcm), con)
   status <- close(con)                 # waits for pw-play to finish
-  dt <- as.numeric(Sys.time() - t0, units = "secs")
 
   if (!is.null(status) && status != 0)
     warning("pw-play exited with status ", status, call. = FALSE)
   else
-    message(sprintf("[raudio] Done in %.2f s", dt))
+    message("[raudio] Done.")
   invisible(pcm)
 }
