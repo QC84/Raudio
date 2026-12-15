@@ -14,7 +14,8 @@ plot_wave <- function(x, sampling_freq = .fs(), block = 0.005) {
   w <- dygraphs::dygraph(d, xlab = "time (s)", ylab = "amplitude") |>
     dygraphs::dyOptions(colors = c("steelblue", "red"), valueRange = c(-1.05, 1.05)) |>
     dygraphs::dyRangeSelector()
-  f <- tempfile(fileext = ".html")
+  dir.create("plots", showWarnings = FALSE)             # outlives the R session
+  f <- normalizePath(file.path("plots", "wave.html"), mustWork = FALSE)  # absolute path
   htmlwidgets::saveWidget(w, f, selfcontained = FALSE)   # FALSE: no pandoc needed
   utils::browseURL(f)
   invisible(x)
