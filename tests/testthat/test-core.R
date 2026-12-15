@@ -24,6 +24,16 @@ test_that("apply_adsr ends at exactly 0 and keeps the length", {
   expect_lte(max(x), 1)
 })
 
+test_that("apply_adsr exp and linear curves behave", {
+  one <- rep(1, 48000)
+  lin <- apply_adsr(one, attack = 0.1, curve = "linear", sampling_freq = 48000)
+  ex  <- apply_adsr(one, attack = 0.1, curve = "exp",    sampling_freq = 48000)
+  expect_equal(tail(lin, 1), 0)
+  expect_equal(tail(ex, 1), 0)
+  expect_equal(lin[2400], 0.5, tolerance = 1e-3) # halfway through a linear attack
+  expect_gt(ex[2400], 0.9)                       # exp attack is ~92% there already
+})
+
 test_that("to_pcm produces the right number of bytes", {
   expect_length(to_pcm(rep(0, 100), format = "s16"), 200)
   expect_length(to_pcm(rep(0, 100), format = "f32"), 400)
