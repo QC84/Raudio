@@ -5,6 +5,8 @@ Authors@R: person("Quentin", "CORDEAU", email = "192200750+QC84@users.noreply.gi
 Description: Phase-accumulation oscillators, envelopes and PCM output,
     played through pw-play. Experimental.
 License: GPL-3
+Depends: R (>= 4.1.0)
+Imports: stats, utils
 Encoding: UTF-8
 Suggests: dygraphs, htmlwidgets, testthat (>= 3.0.0)
 Config/testthat/edition: 3
