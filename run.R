@@ -6,9 +6,18 @@ bpm  <- 120
 note <- "Eb4"
 dur  <- beats_to_sec(4, bpm = bpm)          # 2 s
 
-play_note <- function(shape = identity, wave = wave_triangle, level = 0.3) {
-  accumulate_phase(note_to_freq(note), duration = dur) |>
+play_note <- function(shape = identity, wave = wave_triangle, level = 0.3, pitch = note) {
+  accumulate_phase(note_to_freq(pitch), duration = dur) |>
     wave() |> shape() |> gain(level) |>
+    inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
+}
+
+naive <- function(wave) \(p) wave(p, antialias = FALSE)   # aliased version of a wave
+
+# Exponential sweep 100 Hz -> 10 kHz: aliases are heard as faint tones going DOWN
+play_sweep <- function(wave, level = 0.2) {
+  f <- 100 * 100^seq(0, 1, length.out = round(dur * .fs()))
+  accumulate_phase(f) |> wave() |> apply_adsr() |> gain(level) |>
     inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
 }
 
@@ -42,7 +51,15 @@ demos <- list(
           R = wave_sine(accumulate_phase(f, dur, phase0 = pi / 2))) |>
       apply_adsr() |> gain(0.3) |> inspect() |>
       plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
-  }
+  },
+  hi_saw_naive       = \() play_note(apply_adsr, wave = naive(wave_saw), level = 0.15, pitch = "Eb7"),
+  hi_saw             = \() play_note(apply_adsr, wave = wave_saw,        level = 0.15, pitch = "Eb7"),
+  sweep_saw_naive    = \() play_sweep(naive(wave_saw)),
+  sweep_saw          = \() play_sweep(wave_saw),
+  sweep_square_naive = \() play_sweep(naive(wave_square)),
+  sweep_square       = \() play_sweep(wave_square),
+  sweep_tri_naive    = \() play_sweep(naive(wave_triangle)),
+  sweep_tri          = \() play_sweep(wave_triangle)
 )
 
 # ---- Run -------------------------------------------------------------------------
