@@ -1,12 +1,17 @@
 Package: Raudio
 Title: Offline Audio Synthesis with R and PipeWire
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: person("Quentin", "CORDEAU", email = "192200750+QC84@users.noreply.github.com", role = c("aut", "cre"))
-Description: Phase-accumulation oscillators, envelopes and PCM output,
-    played through pw-play. Experimental.
+Description: Build sound sample by sample in R: phase-accumulation
+    oscillators with anti-aliasing (PolyBLEP), coloured noise, ADSR
+    envelopes, levels in dBFS, biquad filters, PCM and WAV output,
+    played through PipeWire's pw-play. Experimental, for learning.
 License: GPL-3
+URL: https://github.com/QC84/Raudio
+BugReports: https://github.com/QC84/Raudio/issues
+SystemRequirements: PipeWire (pw-play), for play() only
 Depends: R (>= 4.1.0)
 Imports: stats
-Encoding: UTF-8
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
+Encoding: UTF-8

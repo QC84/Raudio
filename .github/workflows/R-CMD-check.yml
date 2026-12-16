@@ -1,5 +1,8 @@
 name: R-CMD-check
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]      # after a merge
+  pull_request:           # every push to a PR branch
 jobs:
   R-CMD-check:
     runs-on: ubuntu-latest
