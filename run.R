@@ -21,6 +21,12 @@ play_sweep <- function(wave, level = 0.2) {
     inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
 }
 
+# Noise through the same chain as a note (pitch is irrelevant here)
+play_noise <- function(noise, shape = apply_adsr, level = 0.3) {
+  noise(dur) |> shape() |> gain(level) |>
+    inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
+}
+
 # ---- Demos: one named entry per configuration ----------------------------------
 demos <- list(
   baseline = \() play_note(apply_adsr),
@@ -59,7 +65,15 @@ demos <- list(
   sweep_square_naive = \() play_sweep(naive(wave_square)),
   sweep_square       = \() play_sweep(wave_square),
   sweep_tri_naive    = \() play_sweep(naive(wave_triangle)),
-  sweep_tri          = \() play_sweep(wave_triangle)
+  sweep_tri          = \() play_sweep(wave_triangle),
+  noise_white    = \() play_noise(noise_white, level = 0.1),  # uniform: RMS ~0.58, far louder at equal peak
+  noise_pink     = \() play_noise(noise_pink),
+  noise_brown    = \() play_noise(noise_brown),
+  noise_brown_dc = \() play_noise(\(d) noise_brown(d, f_min = 0)),   # sub-audio drift eats headroom: quieter, wandering plot
+  noise_burst    = \() play_noise(noise_white, level = 0.2,           # percussive "tss" (a real hi-hat also needs a high-pass)
+                                  shape = \(x) apply_adsr(x, attack = 0.001, decay = 0.08, sustain = 0, release = 0.05)),
+  noise_wide     = \() play_noise(\(d) cbind(L = noise_pink(d), R = noise_pink(d))),    # independent L/R: wide, around you
+  noise_mono     = \() play_noise(\(d) { x <- noise_pink(d); cbind(L = x, R = x) })    # identical L/R: a point in the centre
 )
 
 # ---- Run -------------------------------------------------------------------------
