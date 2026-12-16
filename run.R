@@ -9,7 +9,7 @@ dur  <- beats_to_sec(4, bpm = bpm)          # 2 s
 play_note <- function(shape = identity, wave = wave_triangle, level = 0.3) {
   accumulate_phase(note_to_freq(note), duration = dur) |>
     wave() |> shape() |> gain(level) |>
-    inspect() |> plot_wave() |> to_pcm() |> play()
+    inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
 }
 
 # ---- Demos: one named entry per configuration ----------------------------------
@@ -25,12 +25,14 @@ demos <- list(
   stereo   = \() {                     # channels inferred from the matrix
     ph <- accumulate_phase(note_to_freq(note), duration = dur)
     cbind(L = wave_sine(ph), R = wave_saw(ph)) |>
-      apply_adsr() |> gain(0.3) |> inspect() |> to_pcm() |> play()
+      apply_adsr() |> gain(0.3) |> inspect() |>
+      plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
   },
   rate44k  = \() {                     # rate travels with the PCM: same pitch
     fs <- 44100
     accumulate_phase(note_to_freq(note), duration = dur, sampling_freq = fs) |>
       wave_triangle() |> apply_adsr(sampling_freq = fs) |> gain(0.3) |>
+      plot_wave(sampling_freq = fs, file = file.path("plots", paste0(a, ".html"))) |>
       to_pcm(sampling_freq = fs) |> play()
   }
 )

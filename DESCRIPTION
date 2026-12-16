@@ -8,5 +8,5 @@ License: GPL-3
 Depends: R (>= 4.1.0)
 Imports: stats, utils
 Encoding: UTF-8
-Suggests: dygraphs, htmlwidgets, testthat (>= 3.0.0)
+Suggests: dygraphs, htmltools, testthat (>= 3.0.0)
 Config/testthat/edition: 3
