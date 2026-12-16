@@ -7,10 +7,17 @@ note <- "Eb4"
 dur  <- beats_to_sec(4, bpm = bpm)          # 2 s
 ref_db <- -20                               # dBFS RMS of every source, before envelope
 
+# Last step of every demo: stats, PCM, save out/<demo>.wav, play.
+finish <- function(x, sampling_freq = .fs()) {
+  dir.create("out", showWarnings = FALSE)
+  pcm <- x |> inspect(sampling_freq = sampling_freq) |> to_pcm(sampling_freq = sampling_freq)
+  pcm |> write_wav(file.path("out", paste0(a, ".wav"))) |> play()
+}
+
 play_note <- function(shape = identity, wave = wave_triangle, level = ref_db, pitch = note) {
   accumulate_phase(note_to_freq(pitch), duration = dur) |>
     wave() |> normalize(level) |> shape() |>
-    inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
+    finish()
 }
 
 naive <- function(wave) \(p) wave(p, antialias = FALSE)   # aliased version of a wave
@@ -19,13 +26,13 @@ naive <- function(wave) \(p) wave(p, antialias = FALSE)   # aliased version of a
 play_sweep <- function(wave, level = ref_db) {
   f <- 100 * 100^seq(0, 1, length.out = round(dur * .fs()))
   accumulate_phase(f) |> wave() |> normalize(level) |> apply_adsr() |>
-    inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
+    finish()
 }
 
 # Noise through the same chain as a note (pitch is irrelevant here)
 play_noise <- function(noise, shape = apply_adsr, level = ref_db) {
   noise(dur) |> normalize(level) |> shape() |>
-    inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
+    finish()
 }
 
 # Same sources one after the other (1 s each), all normalised the same way
@@ -34,7 +41,7 @@ play_lineup <- function(by) {
   srcs <- list(wave_sine(ph), wave_triangle(ph), wave_saw(ph), wave_square(ph),
                noise_white(1), noise_pink(1), noise_brown(1))
   lapply(srcs, \(s) s |> normalize(ref_db, by = by) |> apply_adsr()) |> unlist() |>
-    inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
+    finish()
 }
 
 saw_src <- function(d = dur) accumulate_phase(note_to_freq(note), duration = d) |> wave_saw()
@@ -44,7 +51,7 @@ lp <- function(f, q = 1 / sqrt(2)) \(x) biquad(x, "lowpass", f, q = q)
 # we compare timbre, not the loudness the filter removed.
 play_filters <- function(src, filts) {
   lapply(filts, \(f) src |> f() |> normalize(ref_db) |> apply_adsr()) |> unlist() |>
-    inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
+    finish()
 }
 
 # ---- Demos: one named entry per configuration ----------------------------------
@@ -60,23 +67,20 @@ demos <- list(
   stereo   = \() {                     # channels inferred from the matrix
     ph <- accumulate_phase(note_to_freq(note), duration = dur)
     cbind(L = wave_sine(ph), R = wave_saw(ph)) |>
-      normalize(ref_db) |> apply_adsr() |> inspect() |>
-      plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
+      normalize(ref_db) |> apply_adsr() |> finish()
   },
   rate44k  = \() {                     # rate travels with the PCM: same pitch
     fs <- 44100
     accumulate_phase(note_to_freq(note), duration = dur, sampling_freq = fs) |>
       wave_triangle() |> normalize(ref_db) |> apply_adsr(sampling_freq = fs) |>
-      plot_wave(sampling_freq = fs, file = file.path("plots", paste0(a, ".html"))) |>
-      to_pcm(sampling_freq = fs) |> play()
+      finish(sampling_freq = fs)
   },
   noenv    = \() play_note(wave = wave_saw),        # no envelope: clean start, end still clicks
   phase90  = \() {                                   # L = sine, R = same sine 90 deg ahead (cosine)
     f <- note_to_freq(note)
     cbind(L = wave_sine(accumulate_phase(f, dur)),
           R = wave_sine(accumulate_phase(f, dur, phase0 = pi / 2))) |>
-      normalize(ref_db) |> apply_adsr() |> inspect() |>
-      plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
+      normalize(ref_db) |> apply_adsr() |> finish()
   },
   hi_saw_naive       = \() play_note(apply_adsr, wave = naive(wave_saw), pitch = "Eb7"),
   hi_saw             = \() play_note(apply_adsr, wave = wave_saw,        pitch = "Eb7"),
@@ -89,7 +93,7 @@ demos <- list(
   noise_white    = \() play_noise(noise_white),
   noise_pink     = \() play_noise(noise_pink),
   noise_brown    = \() play_noise(noise_brown),
-  noise_brown_dc = \() play_noise(\(d) noise_brown(d, f_min = 0)),   # inaudible sub-audio drift takes part of the RMS: audible part quieter, wandering plot
+  noise_brown_dc = \() play_noise(\(d) noise_brown(d, f_min = 0)),   # inaudible sub-audio drift takes part of the RMS: audible part quieter, wandering waveform
   noise_burst    = \() play_noise(noise_white,                       # percussive "tss" (a real hi-hat also needs a high-pass)
                                   shape = \(x) apply_adsr(x, attack = 0.001, decay = 0.08, sustain = 0, release = 0.05)),
   noise_wide     = \() play_noise(\(d) cbind(L = noise_pink(d), R = noise_pink(d))),    # independent L/R: wide, around you
