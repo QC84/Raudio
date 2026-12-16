@@ -34,6 +34,14 @@ demos <- list(
       wave_triangle() |> apply_adsr(sampling_freq = fs) |> gain(0.3) |>
       plot_wave(sampling_freq = fs, file = file.path("plots", paste0(a, ".html"))) |>
       to_pcm(sampling_freq = fs) |> play()
+  },
+  noenv    = \() play_note(wave = wave_saw),        # no envelope: clean start, end still clicks
+  phase90  = \() {                                   # L = sine, R = same sine 90 deg ahead (cosine)
+    f <- note_to_freq(note)
+    cbind(L = wave_sine(accumulate_phase(f, dur)),
+          R = wave_sine(accumulate_phase(f, dur, phase0 = pi / 2))) |>
+      apply_adsr() |> gain(0.3) |> inspect() |>
+      plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
   }
 )
 
