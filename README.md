@@ -40,6 +40,151 @@ A signal is a numeric vector (mono) or a matrix (one column per channel).
 The sampling rate defaults to 48 kHz: `options(raudio.sampling_freq = 44100)` changes it everywhere.
 Tests: `Rscript -e 'testthat::test_local()'`.
 
+To learn the audio behind it all, follow the [tourist's guide to digital audio](guide/README.md).
+
+## Using this repository, step by step
+
+This section assumes no experience with git or GitHub. Every command goes in
+a terminal; lines starting with `#` are comments, and the text after
+"You should see" is what the terminal answers when all is well.
+
+### 1. Words you will meet
+
+| Word | Meaning |
+|---|---|
+| **repository** ("repo") | a project folder plus its whole history; this page shows one |
+| **git** | the program, on your computer, that records that history |
+| **GitHub** | the website that hosts repositories and lets people work on them together |
+| **clone** | your own complete copy of a repository, on your computer |
+| **commit** | one saved step in the history: a set of changes with a message |
+| **branch** | a parallel line of commits, to try things without touching `main` |
+| **main** | the reference branch: the current, reviewed state of the project |
+| **pull** | bring the latest commits from GitHub into your copy |
+| **push** | send your commits from your copy to GitHub |
+| **pull request** ("PR") | a proposal to bring a branch into `main`, with its changes shown for review |
+| **fork** | your own copy of someone else's repository, on GitHub |
+| **issue** | a bug report or a question, posted on the repository's Issues tab |
+
+### 2. Just looking: no installation needed
+
+- Browse the code by clicking through the folders above. `.md` files (like
+  this one) are shown formatted.
+- Read the guide to digital audio: [guide/README.md](guide/README.md).
+- To get the files without git: green **Code** button, then **Download ZIP**.
+  You get a snapshot; it will not update itself.
+
+### 3. Getting your copy
+
+Install the tools once (Debian or Ubuntu):
+
+    sudo apt install git r-base pipewire-bin
+    Rscript -e 'install.packages(c("pkgload", "testthat"))'
+
+Tell git who you are, once. It writes this name in your commits:
+
+    git config --global user.name "Your Name"
+    git config --global user.email "you@example.com"
+
+Make the copy, and go into it:
+
+    git clone https://github.com/QC84/Raudio.git
+    cd Raudio
+
+You should see `Cloning into 'Raudio'...` and then `done`. You now have a
+folder `Raudio` with:
+
+| Path | What it is |
+|---|---|
+| `R/` | the package code: one file per topic |
+| `tests/` | automatic checks of that code |
+| `run.R` | the playground: all demos, by name |
+| `DEMOS.md` | what each demo shows |
+| `guide/` | the tourist's guide to digital audio |
+| `out/` | created by the demos: the WAV files they save |
+
+### 4. Playing the demos
+
+From inside the `Raudio` folder:
+
+    Rscript run.R                  # list the demos
+    Rscript run.R sine saw         # play two of them
+
+You should see a line of statistics per demo, then `[raudio] Saved out/sine.wav`,
+then `[raudio] Playing...` and `[raudio] Done.` Open the WAV files in `out/`
+with any audio player or editor.
+
+### 5. Staying up to date
+
+When the project changes on GitHub, bring the changes into your copy:
+
+    git pull
+
+You should see either `Already up to date.` or a list of changed files.
+
+### 6. Experimenting safely
+
+Change anything you like, for example a setting at the top of `run.R`. Then:
+
+    git status            # which files changed
+    git diff              # the changed lines: - removed, + added
+
+To throw your changes away and get the original file back:
+
+    git restore run.R
+
+To keep your experiments, put them on a branch of your own:
+
+    git switch -c my-tests                 # create the branch and move onto it
+    git add run.R                          # choose what to save
+    git commit -m "Try a slower attack"    # save it, with a message
+    git switch main                        # back to the reference version
+    git switch my-tests                    # and back to your experiments
+
+`main` stays clean, so `git pull` keeps working on it.
+
+### 7. Reviewing a pull request
+
+Each pull request has a number, shown on the **Pull requests** tab. To try
+pull request 15, for example, on your computer:
+
+    git fetch origin pull/15/head:pr-15    # download it as a local branch pr-15
+    git switch pr-15                       # move onto it
+    Rscript -e 'testthat::test_local()'    # run the automatic tests
+    Rscript run.R                          # and listen to its demos
+
+You should see the tests end with `[ FAIL 0 | ... ]`. When done:
+
+    git switch main
+    git branch -D pr-15                    # delete the local copy
+
+On the PR's page on GitHub, **Files changed** shows every changed line. Green
+lines are added, red lines removed.
+
+### 8. Contributing
+
+1. Click **Fork** (top right) to get your own copy on GitHub.
+2. Clone *your* fork, as in step 3, with your user name in the URL.
+3. Make a branch, change things, commit (step 6).
+4. Send the branch to your fork: `git push -u origin my-tests`.
+   GitHub no longer accepts passwords here. The simplest way to sign in is the
+   GitHub command line tool: `sudo apt install gh`, then `gh auth login`.
+5. Back on GitHub, a yellow banner offers **Compare & pull request**. Click it,
+   say what you changed and why, and submit.
+
+Found a bug, or have a question? Open the **Issues** tab, then **New issue**.
+
+### 9. When something goes wrong
+
+| Message | What to do |
+|---|---|
+| `pw-play not found` | install PipeWire's tools: `sudo apt install pipewire-bin` |
+| `there is no package called 'pkgload'` | `Rscript -e 'install.packages("pkgload")'` |
+| `Your local changes ... would be overwritten` (on `git pull`) | put your changes aside, pull, take them back: `git stash`, `git pull`, `git stash pop` |
+| `Permission denied (publickey)` | you cloned with an SSH address; switch to HTTPS: `git remote set-url origin https://github.com/QC84/Raudio.git` |
+| `Authentication failed` (on `git push`) | passwords are refused; run `gh auth login` |
+| `You are in 'detached HEAD' state` | you are looking at an old snapshot; `git switch main` brings you back |
+| lost? | `git status` always says where you are and what changed |
+
 ## The signal chain
 
 | Step | Functions | Role |
