@@ -37,6 +37,16 @@ play_lineup <- function(by) {
     inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
 }
 
+saw_src <- function(d = dur) accumulate_phase(note_to_freq(note), duration = d) |> wave_saw()
+lp <- function(f, q = 1 / sqrt(2)) \(x) biquad(x, "lowpass", f, q = q)
+
+# One source through several filters, 1 s each. Re-normalised AFTER the filter:
+# we compare timbre, not the loudness the filter removed.
+play_filters <- function(src, filts) {
+  lapply(filts, \(f) src |> f() |> normalize(ref_db) |> apply_adsr()) |> unlist() |>
+    inspect() |> plot_wave(file = file.path("plots", paste0(a, ".html"))) |> to_pcm() |> play()
+}
+
 # ---- Demos: one named entry per configuration ----------------------------------
 demos <- list(
   baseline = \() play_note(apply_adsr),
@@ -85,7 +95,18 @@ demos <- list(
   noise_wide     = \() play_noise(\(d) cbind(L = noise_pink(d), R = noise_pink(d))),    # independent L/R: wide, around you
   noise_mono     = \() play_noise(\(d) { x <- noise_pink(d); cbind(L = x, R = x) }),   # identical L/R: a point in the centre
   lineup_rms     = \() play_lineup("rms"),    # equal RMS: close in loudness (brown softer, square buzzier)
-  lineup_peak    = \() play_lineup("peak")    # equal peak: square and white blast, pink and brown whisper
+  lineup_peak    = \() play_lineup("peak"),   # equal peak: square and white blast, pink and brown whisper
+  lp_cutoffs    = \() play_filters(saw_src(1), lapply(c(250, 500, 1000, 2000, 4000, 8000), lp)),          # dark -> bright
+  lp_noise      = \() play_filters(noise_white(1), lapply(c(250, 500, 1000, 2000, 4000, 8000), lp)),      # rumble -> hiss
+  lp_resonance  = \() play_filters(saw_src(1), lapply(c(0.5, 0.707, 2, 5, 10), \(q) lp(800, q))),         # a whistle grows at 800 Hz
+  hp_hihat      = \() play_noise(\(d) biquad(noise_white(d), "highpass", 7000),                            # the real "tss"
+                                 shape = \(x) apply_adsr(x, attack = 0.001, decay = 0.08, sustain = 0, release = 0.05)),
+  bp_wind       = \() play_noise(\(d) biquad(noise_white(d), "bandpass", 1000, q = 10)),                   # pitched hiss
+  notch_ab      = \() play_filters(noise_pink(1), rep(list(identity, \(x) biquad(x, "notch", 1000, q = 1)), 2)),     # off/on/off/on
+  peak_ab       = \() play_filters(saw_src(1), rep(list(identity, \(x) biquad(x, "peaking", 2000, q = 4, db = 12)), 2)),
+  shelves       = \() play_filters(noise_pink(1), list(identity, \(x) biquad(x, "lowshelf", 200, db = 12),
+                                                       \(x) biquad(x, "highshelf", 4000, db = 12))),       # flat / boomy / airy
+  lp_stereo     = \() play_noise(\(d) cbind(L = noise_pink(d), R = noise_pink(d)) |> biquad("lowpass", 600))  # matrix in, matrix out
 )
 
 # ---- Run -------------------------------------------------------------------------
