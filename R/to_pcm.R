@@ -1,10 +1,13 @@
 # to_pcm(): signal in [-1, 1] (vector = mono, matrix = one column per channel)
-# to raw interleaved little-endian PCM bytes. Format and channels are stored
-# as attributes so play() can read them.
-to_pcm <- function(x, format = c("s16", "s32", "f32"), channels = 1) {
+# to raw interleaved little-endian PCM bytes. Format, channels and sampling
+# frequency are stored as attributes so play() can read them.
+to_pcm <- function(x, format = c("s16", "s32", "f32"),
+                   channels = if (is.matrix(x)) ncol(x) else 1,
+                   sampling_freq = .fs()) {
   format <- match.arg(format)
   .check_numeric(x)
-  .check_number(channels, positive = TRUE)
+  .check_number(channels, positive = TRUE, whole = TRUE)
+  .check_number(sampling_freq, positive = TRUE, whole = TRUE)
 
   m <- if (is.matrix(x)) x else matrix(x, nrow = length(x), ncol = channels)
   if (ncol(m) != channels) stop("x has ", ncol(m), " columns but channels = ", channels, call. = FALSE)
@@ -16,5 +19,5 @@ to_pcm <- function(x, format = c("s16", "s32", "f32"), channels = 1) {
     s16 = writeBin(as.integer(round(v * 32767)),      raw(), size = 2, endian = "little"),
     s32 = writeBin(as.integer(round(v * 2147483647)), raw(), size = 4, endian = "little"),
     f32 = writeBin(v,                                 raw(), size = 4, endian = "little"))
-  structure(bytes, format = format, channels = channels)
+  structure(bytes, format = format, channels = channels, sampling_freq = sampling_freq)
 }

@@ -38,3 +38,11 @@ test_that("to_pcm produces the right number of bytes", {
   expect_length(to_pcm(rep(0, 100), format = "s16"), 200)
   expect_length(to_pcm(rep(0, 100), format = "f32"), 400)
 })
+
+test_that("to_pcm stores channels and rate; play rejects non-PCM", {
+  p <- to_pcm(cbind(0, 0), sampling_freq = 44100)
+  expect_equal(attr(p, "channels"), 2)
+  expect_equal(attr(p, "sampling_freq"), 44100)
+  expect_error(to_pcm(0, channels = 1.5), "whole")
+  expect_error(play(c(0, 0.1)), "to_pcm")   # fails before pw-play is needed: OK on CI
+})

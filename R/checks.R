@@ -1,11 +1,11 @@
 ###################################################################################
-.check_number <- function(x, positive = FALSE, non_negative = FALSE,
+.check_number <- function(x, positive = FALSE, non_negative = FALSE, whole = FALSE,
                           name = deparse(substitute(x))) {
   ok <- is.numeric(x) && length(x) == 1 && is.finite(x) &&
-        (!positive || x > 0) && (!non_negative || x >= 0)
+        (!positive || x > 0) && (!non_negative || x >= 0) && (!whole || x == round(x))
   if (!ok) stop(name, " must be a single ",
                 if (positive) "positive " else if (non_negative) "non-negative ",
-                "finite number", call. = FALSE)
+                if (whole) "whole number" else "finite number", call. = FALSE)
   invisible(x)
 }
 ###################################################################################
