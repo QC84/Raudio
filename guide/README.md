@@ -29,16 +29,16 @@ One chapter is meant to become one video.
 
 | # | Stop | What you learn | Status |
 |---|---|---|---|
-| 0 | Welcome | the route, how to run the demos | to write |
-| 1 | Sound | pressure waves, frequency, amplitude, the range of hearing | to write |
-| 2 | Air to numbers | sampling, the Nyquist frequency, why 48 kHz, quantisation (6 dB per bit) | to write |
-| 3 | Notes and time | note names to Hz, $f = 440 \cdot 2^{(m-69)/12}$, cents, beats to seconds | to write |
+| 0 | [Welcome](00-welcome.md) | the route, how to run the demos | draft |
+| 1 | [Sound](01-sound.md) | pressure waves, frequency, amplitude, the range of hearing | draft |
+| 2 | [Air to numbers](02-air-to-numbers.md) | sampling, the Nyquist frequency, why 48 kHz, quantisation (6 dB per bit) | draft |
+| 3 | [Notes and time](03-notes-and-time.md) | note names to Hz, $f = 440 \cdot 2^{(m-69)/12}$, cents, beats to seconds | draft |
 | 4 | [The oscillator](04-oscillator.md) | phase accumulation, the sine, gliding pitch | draft |
-| 5 | Timbre | square, saw and triangle as sums of harmonics (Fourier series) | to write |
-| 6 | Aliasing | frequencies folding back at Nyquist, the PolyBLEP and PolyBLAMP cure | to write |
-| 7 | Noise | white, pink and brown; power spectral density; shaping with the FFT | to write |
-| 8 | Levels | decibels, dBFS, RMS and peak, crest factor, normalising | to write |
-| 9 | Envelopes | ADSR, exponential and linear curves, clicks | to write |
-| 10 | Filters | difference equations, the $z$ transform, the biquad, resonance | to write |
-| 11 | Numbers back to sound | PCM formats, interleaving, endianness, WAV files, pw-play | to write |
-| 12 | Next stops | moving filters, loudness (LUFS), sequencing, mixing | to write |
+| 5 | [Timbre](05-timbre.md) | square, saw and triangle as sums of harmonics (Fourier series) | draft |
+| 6 | [Aliasing](06-aliasing.md) | frequencies folding back at Nyquist, the PolyBLEP and PolyBLAMP cure | draft |
+| 7 | [Noise](07-noise.md) | white, pink and brown; power spectral density; shaping with the FFT | draft |
+| 8 | [Levels](08-levels.md) | decibels, dBFS, RMS and peak, crest factor, normalising | draft |
+| 9 | [Envelopes](09-envelopes.md) | ADSR, exponential and linear curves, clicks | draft |
+| 10 | [Filters](10-filters.md) | difference equations, the $z$ transform, the biquad, resonance | draft |
+| 11 | [Numbers back to sound](11-numbers-to-sound.md) | PCM formats, interleaving, endianness, WAV files, pw-play | draft |
+| 12 | [Next stops](12-next-stops.md) | moving filters, loudness (LUFS), sequencing, mixing | draft |
