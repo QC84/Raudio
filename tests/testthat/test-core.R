@@ -61,9 +61,9 @@ test_that("to_pcm encodes exact bytes: little-endian, interleaved, clipped", {
 test_that("waveforms are aligned on the sine (quarter cycles)", {
   ph <- 2 * pi * c(0, 0.25, 0.5, 0.75)
   expect_equal(wave_sine(ph),     c(0, 1, 0, -1))
-  expect_equal(wave_triangle(ph), c(0, 1, 0, -1))   # same key points as the sine
-  expect_equal(wave_saw(ph),      c(0, 0.5, -1, -0.5))
-  expect_equal(wave_square(ph),   c(1, 1, -1, -1))
+  expect_equal(wave_triangle(ph, antialias = FALSE), c(0, 1, 0, -1))   # same key points as the sine
+  expect_equal(wave_saw(ph,      antialias = FALSE), c(0, 0.5, -1, -0.5))
+  expect_equal(wave_square(ph,   antialias = FALSE), c(1, 1, -1, -1))
 })
 
 test_that("accumulate_phase steps by 2*pi*f/fs and needs a duration", {
