@@ -21,7 +21,18 @@ demos <- list(
   pad      = \() play_note(\(x) apply_adsr(x, attack = 0.8, decay = 0.2, sustain = 0.8, release = 0.8)),
   sine     = \() play_note(apply_adsr, wave = wave_sine),
   square   = \() play_note(apply_adsr, wave = wave_square),
-  saw      = \() play_note(apply_adsr, wave = wave_saw)
+  saw      = \() play_note(apply_adsr, wave = wave_saw),
+  stereo   = \() {                     # channels inferred from the matrix
+    ph <- accumulate_phase(note_to_freq(note), duration = dur)
+    cbind(L = wave_sine(ph), R = wave_saw(ph)) |>
+      apply_adsr() |> gain(0.3) |> inspect() |> to_pcm() |> play()
+  },
+  rate44k  = \() {                     # rate travels with the PCM: same pitch
+    fs <- 44100
+    accumulate_phase(note_to_freq(note), duration = dur, sampling_freq = fs) |>
+      wave_triangle() |> apply_adsr(sampling_freq = fs) |> gain(0.3) |>
+      to_pcm(sampling_freq = fs) |> play()
+  }
 )
 
 # ---- Run -------------------------------------------------------------------------
