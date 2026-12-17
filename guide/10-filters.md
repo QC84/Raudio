@@ -111,8 +111,12 @@ And to *see* a filter without listening:
 
 ```r
 k <- biquad_coefs("lowpass", 1000, q = 2)
-amp_to_db(Mod(biquad_response(k, c(100, 1000, 10000))))   # about 0, +6, -40 dB
+amp_to_db(Mod(biquad_response(k, c(100, 1000, 10000))))   # about 0, +6, -43 dB
 ```
+
+At 10 kHz an analogue 12 dB/octave filter would give about -40 dB. The digital
+cookbook filter falls a little faster as it nears Nyquist, where its gain
+reaches zero.
 
 ## Hear and see
 

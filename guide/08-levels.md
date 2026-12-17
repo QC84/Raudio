@@ -82,8 +82,9 @@ normalize <- function(x, to_db = -20, by = c("rms", "peak")) {
 Raudio's standard is **-20 dBFS RMS**. Why so low? Because peaks sit above the
 RMS by the crest factor: up to about 14 dB for noise. At -20 dBFS RMS, the
 peaks stay below -6 dBFS, with room to spare for an envelope or a resonant
-filter. All demos are set there, so differences of loudness between them are
-real differences of sound.
+filter. Every source in the demos is set there before its envelope, so
+differences of loudness between them are real differences of sound. The noise
+generators even come out at that level directly (chapter 7).
 
 `gain()` and `gain_db()` complete the toolkit: multiply by a factor, or by a
 number of decibels.

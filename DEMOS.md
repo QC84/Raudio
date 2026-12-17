@@ -27,7 +27,7 @@ The note is Eb4 (311 Hz) unless stated; the sampling rate is 48 kHz (Nyquist 24 
 | saw | saw | bright, buzzy | spectrum: every harmonic (1/n) |
 | stereo | L = sine, R = saw | a different timbre in each ear | waveform: two different channels |
 | rate44k | 44.1 kHz instead of 48 kHz | same pitch as baseline | stats line: 44100 Hz; spectrum peak at the same frequency |
-| phase90 | L = sine, R = same sine 90 deg ahead | one tone, slightly wide | waveform: R peaks a quarter cycle before L |
+| phase90 | L = sine, R = same sine 90 deg ahead | one tone, no longer centred (use headphones) | waveform: R peaks a quarter cycle before L |
 
 ## Anti-aliasing
 

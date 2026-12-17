@@ -10,7 +10,10 @@ difference, again, is in how their energy spreads over frequency.
 
 A random signal has no fixed harmonics, but on average it has a **power
 spectral density** (PSD): how much power sits around each frequency, per hertz.
-Noises are named after colours of light by the shape of that curve:
+Noises are named by the shape of that curve. White and pink borrow from light:
+white light holds every colour equally, pink light leans to the red, low end.
+Brown is a pun: it comes from *Brownian* motion (after the botanist Robert
+Brown), the random walk that this noise follows.
 
 | Noise | PSD | Slope | Sound |
 |---|---|---|---|
@@ -32,6 +35,10 @@ is the same,
 which our octave-minded ears hear as "balanced". In general, a PSD in
 $1/f^\beta$ falls by $10 \log_{10} 2^\beta \approx 3\beta$ dB per octave.
 
+These slopes are *per hertz*, as an FFT spectrum shows them. An analyser that
+sums each octave (or third of an octave) shows pink noise flat, and white
+noise rising by 3 dB per octave.
+
 ## White noise: independent samples
 
 If every sample is drawn at random, independently of all the others, no
@@ -39,9 +46,14 @@ frequency is favoured: the spectrum is flat. In `R/noise.R`:
 
 ```r
 noise_white <- function(duration, sampling_freq = .fs()) {
-  stats::runif(.n_samples(duration, sampling_freq), -1, 1)
+  a <- sqrt(3) * .noise_rms                    # .noise_rms = 0.1, i.e. -20 dBFS
+  stats::runif(.n_samples(duration, sampling_freq), -a, a)
 }
 ```
+
+A uniform draw in $[-a, a]$ has an RMS of $a / \sqrt{3}$, so this lands at
+-20 dBFS RMS, Raudio's reference level (chapter 8). All the noise generators
+come out at that level.
 
 Randomness comes from R's generator: call `set.seed(1)` first to get the same
 noise every time.
@@ -49,13 +61,13 @@ noise every time.
 ## Coloured noise: shaping the spectrum directly
 
 Offline, we can build the spectrum we want and convert it to a signal in one
-go, with the inverse Fourier transform (FFT):
+go, with the inverse fast Fourier transform (FFT):
 
 1. For each frequency bin $f_j$, draw a random complex number with Gaussian
    real and imaginary parts: a random amplitude *and* a random phase.
 2. Scale it by $f_j^{-\beta/2}$. Amplitude is the square root of power, so the
    power follows $1/f_j^\beta$.
-3. Inverse FFT, keep the real part, scale the peak to 1.
+3. Inverse FFT, keep the real part, scale it to -20 dBFS RMS.
 
 ```math
 X_j = (a_j + i\, b_j)\, f_j^{-\beta/2}, \qquad a_j, b_j \sim \mathcal{N}(0, 1)
@@ -72,16 +84,16 @@ X   <- c(0,                                                    # DC
          complex(real = stats::rnorm(m), imaginary = stats::rnorm(m)) * amp,
          rep(0, N - m - 1))                                    # negative bins empty
 x <- Re(stats::fft(X, inverse = TRUE))[seq_len(n)]
-x / max(abs(x))
+x * .noise_rms / sqrt(mean(x^2))                               # -20 dBFS RMS
 ```
 
-`exponent` is $\beta$: 0 gives Gaussian white noise, 1 pink, 2 brown, and any
+`exponent` is $\beta$: 0 gives Gaussian white noise (above `f_min`), 1 pink, 2 brown, and any
 value in between works. `noise_pink()` and `noise_brown()` are just
 `noise_colored()` with 1 and 2.
 
 Bins below `f_min` (20 Hz by default) are left empty. Below 20 Hz we hear
 nothing, but in brown noise those bins would carry most of the power: a slow
-drift that eats the headroom and leaves the audible part quieter.
+drift that takes most of the RMS and leaves the audible part quieter.
 
 Brown noise has another face: it is *integrated* white noise, a random walk,
 each sample a small random step from the previous one. Integrating divides

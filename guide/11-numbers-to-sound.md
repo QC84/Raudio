@@ -13,9 +13,9 @@ written as a number with a fixed size. Raudio offers three formats:
 
 | Format | Each sample | Range | Scaling |
 |---|---|---|---|
-| `s16` | 16-bit signed integer | -32 768 .. 32 767 | $x \cdot 32767$, rounded |
+| `s16` | 16-bit signed integer | -32 768 .. 32 767 (Raudio uses ±32 767) | $x \cdot 32767$, rounded |
 | `s32` | 32-bit signed integer | about $\pm 2.1 \cdot 10^9$ | $x \cdot 2147483647$, rounded |
-| `f32` | 32-bit float | -1 .. 1 | none |
+| `f32` | 32-bit float | -1 .. 1 by convention (full scale) | none |
 
 Integer formats are where quantisation happens (chapter 2), and where anything
 outside $[-1, 1]$ must be **clipped**: cut flat at the limit, which sounds
@@ -96,6 +96,11 @@ header <- c(
   .u16(block), .u16(bits),
   charToRaw("data"), .u32(n))
 ```
+
+This is the minimal header. The WAV specification recommends an extended one
+(`WAVE_FORMAT_EXTENSIBLE`) for more than two channels or more than 16 bits, and
+an extra `fact` chunk for float data; every common reader accepts the simple
+version.
 
 `.u16()` and `.u32()` write unsigned little-endian integers byte by byte, with
 plain arithmetic: $v \bmod 256$, then $\lfloor v / 256 \rfloor \bmod 256$, and so on.

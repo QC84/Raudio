@@ -84,9 +84,10 @@ cycle and the signal *jumps*. A jump, as chapter 6 showed, contains every
 frequency at once: we hear a **click**. An attack and a release of a few
 milliseconds smooth the jump into a slope and the click disappears.
 
-Raudio's waveforms all start at 0 going up (chapter 4), so a note without an
-envelope starts cleanly. It still ends wherever the cycle happens to be: listen
-to `noenv`.
+Raudio's sine, saw and triangle start at 0 going up (chapter 4), so a note
+without an envelope starts cleanly. The square starts on its jump, so it clicks
+at once. And every wave still ends wherever the cycle happens to be: listen to
+`noenv`.
 
 ## Shapes for sounds
 

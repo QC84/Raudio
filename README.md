@@ -11,9 +11,7 @@ Tested on Debian 13 (PipeWire, R >= 4.1).
 
 ## Setup
 
-    sudo apt install r-base pipewire-bin        # pipewire-bin provides pw-play
-    git clone https://github.com/QC84/Raudio && cd Raudio
-    Rscript -e 'install.packages(c("pkgload", "testthat"))'
+On Debian or Ubuntu, two commands: see [step 3](#3-getting-your-copy) below.
 
 ## Quick start
 
@@ -75,10 +73,11 @@ a terminal; lines starting with `#` are comments, and the text after
 
 ### 3. Getting your copy
 
-Install the tools once (Debian or Ubuntu):
+Install the tools once (Debian or Ubuntu). `pipewire-bin` provides `pw-play`;
+`r-cran-pkgload` and `r-cran-testthat` are the two R packages the project uses,
+packaged by Debian:
 
-    sudo apt install git r-base pipewire-bin
-    Rscript -e 'install.packages(c("pkgload", "testthat"))'
+    sudo apt install git r-base pipewire-bin r-cran-pkgload r-cran-testthat
 
 Tell git who you are, once. It writes this name in your commits:
 
@@ -178,7 +177,7 @@ Found a bug, or have a question? Open the **Issues** tab, then **New issue**.
 | Message | What to do |
 |---|---|
 | `pw-play not found` | install PipeWire's tools: `sudo apt install pipewire-bin` |
-| `there is no package called 'pkgload'` | `Rscript -e 'install.packages("pkgload")'` |
+| `there is no package called 'pkgload'` | `sudo apt install r-cran-pkgload` |
 | `Your local changes ... would be overwritten` (on `git pull`) | put your changes aside, pull, take them back: `git stash`, `git pull`, `git stash pop` |
 | `Permission denied (publickey)` | you cloned with an SSH address; switch to HTTPS: `git remote set-url origin https://github.com/QC84/Raudio.git` |
 | `Authentication failed` (on `git push`) | passwords are refused; run `gh auth login` |
