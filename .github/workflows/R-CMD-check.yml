@@ -20,3 +20,6 @@ jobs:
       - uses: r-lib/actions/check-r-package@v2
         with:
           error-on: '"error"'
+      # run.R is not part of the package (.Rbuildignore): at least check it parses
+      - name: Parse run.R
+        run: Rscript -e 'invisible(parse("run.R"))'

@@ -73,6 +73,27 @@ test_that("accumulate_phase steps by 2*pi*f/fs and needs a duration", {
   expect_error(accumulate_phase(440), "duration is required")
 })
 
+test_that("apply_adsr cuts attack and decay on a short note; release starts from there", {
+  # 0.6 s at 1 kHz: m = 600 - 200 = 400 samples before the release,
+  # less than the 500-sample attack alone
+  x <- apply_adsr(rep(1, 600), attack = 0.5, decay = 0.5, release = 0.2,
+                  curve = "linear", sampling_freq = 1000)
+  expect_equal(x[1:400], (0:399) / 499)        # first 400 samples of the attack
+  expect_equal(x[401], x[400])                 # release starts from the level reached
+  expect_equal(x[600], 0)
+})
+
+test_that("Nyquist and ignored-duration warnings", {
+  expect_warning(accumulate_phase(24000, duration = 0.01, sampling_freq = 48000), "Nyquist")
+  expect_warning(accumulate_phase(c(100, 200), duration = 1, sampling_freq = 1000),
+                 "duration ignored")
+})
+
+test_that("to_pcm copies a mono vector to every channel", {
+  p <- to_pcm(c(1, 0), channels = 2)
+  expect_equal(as.vector(p), as.raw(c(0xff,0x7f, 0xff,0x7f, 0x00,0x00, 0x00,0x00)))
+})
+
 test_that("apply_adsr treats each channel the same and rejects long releases", {
   m <- apply_adsr(cbind(rep(1, 48000), rep(-1, 48000)), sampling_freq = 48000)
   expect_equal(m[, 2], -m[, 1])
@@ -83,6 +104,7 @@ test_that("inspect reports levels and passes the signal through", {
   expect_message(out <- inspect(c(0.5, -0.5), sampling_freq = 48000), "peak -6.0 dBFS")
   expect_equal(out, c(0.5, -0.5))
   expect_warning(suppressMessages(inspect(2)), "clip")
+  expect_message(inspect(c(0, 0), sampling_freq = 48000), "peak -Inf dBFS")
 })
 
 test_that("gain, note_to_freq and validators give exact values and messages", {

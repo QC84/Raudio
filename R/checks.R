@@ -26,8 +26,8 @@
 }
 ###################################################################################
 .warn_nyquist <- function(freq, sampling_freq) {
-  if (any(abs(freq) > sampling_freq / 2))
-    warning("freq exceeds Nyquist (sampling_freq / 2): output will alias",
+  if (any(abs(freq) >= sampling_freq / 2))
+    warning("freq at or above Nyquist (sampling_freq / 2): output will alias",
             call. = FALSE)
   invisible(freq)
 }

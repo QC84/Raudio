@@ -12,13 +12,11 @@
 # One fixed set of coefficients for the whole signal: modulated filters come later.
 # Slope: lowpass/highpass fall at 12 dB/octave; cascade two for 24 dB/octave.
 
-.biquad_types <- c("lowpass", "highpass", "bandpass", "notch",
-                   "peaking", "lowshelf", "highshelf")
-
 # biquad_coefs(): the cookbook formulas. Returns list(b, a, ...) with a0 divided
 # out (a[1] == 1), plus the settings, so biquad_response() knows sampling_freq.
-biquad_coefs <- function(type = .biquad_types, freq, q = 1 / sqrt(2), db = 0,
-                         sampling_freq = .fs()) {
+biquad_coefs <- function(type = c("lowpass", "highpass", "bandpass", "notch",
+                                  "peaking", "lowshelf", "highshelf"),
+                         freq, q = 1 / sqrt(2), db = 0, sampling_freq = .fs()) {
   type <- match.arg(type)
   .check_number(freq, positive = TRUE)
   .check_number(q, positive = TRUE)
@@ -83,7 +81,8 @@ apply_biquad <- function(x, coefs) {
 }
 
 # biquad(): pipe-friendly shortcut, e.g. x |> biquad("lowpass", 800, q = 4)
-biquad <- function(x, type = .biquad_types, freq, q = 1 / sqrt(2), db = 0,
-                   sampling_freq = .fs()) {
+biquad <- function(x, type = c("lowpass", "highpass", "bandpass", "notch",
+                              "peaking", "lowshelf", "highshelf"),
+                   freq, q = 1 / sqrt(2), db = 0, sampling_freq = .fs()) {
   apply_biquad(x, biquad_coefs(type, freq, q, db, sampling_freq))
 }

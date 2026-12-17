@@ -41,6 +41,8 @@ test_that("helpers and errors", {
   expect_identical(.u32(2^32 - 1), hex("ff ff ff ff"))   # beyond signed 32-bit range
   expect_identical(.u16(258), hex("02 01"))
   expect_error(write_wav(1:3, tempfile()), "to_pcm")
+  odd <- structure(as.raw(c(0, 0, 0)), format = "s16", channels = 1, sampling_freq = 48000)
+  expect_error(write_wav(odd, tempfile()), "whole number of frames")
   f <- tempfile(fileext = ".wav")
   on.exit(unlink(f))
   expect_message(write_wav(to_pcm(0), f), "Saved")
