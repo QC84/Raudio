@@ -24,9 +24,8 @@ You need R (4.1 or later) and PipeWire, which provides the `pw-play` command.
 On Debian:
 
 ```
-sudo apt install r-base pipewire-bin
+sudo apt install git r-base pipewire-bin r-cran-pkgload r-cran-testthat
 git clone https://github.com/QC84/Raudio && cd Raudio
-Rscript -e 'install.packages(c("pkgload", "testthat"))'
 ```
 
 ## How to listen along the way
@@ -40,8 +39,9 @@ Rscript run.R sine saw        # play them, one after the other
 
 Each demo prints a one-line summary, saves `out/<demo>.wav`, then plays it.
 Open the WAV files in any audio editor, spectrum analyser or spectrogram viewer
-to *see* what you hear. Every demo is set to the same level (-20 dBFS RMS,
-chapter 8), so when one sounds louder than another, the difference is real.
+to *see* what you hear. Every sound source is set to the same level (-20 dBFS
+RMS, chapter 8) before its envelope, so when one sounds louder than another,
+the difference is real.
 
 ## The whole trip, in one pipe
 

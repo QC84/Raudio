@@ -79,7 +79,8 @@ going up.
 ## Try it: building a square from sines
 
 Add the odd harmonics one by one and watch a square appear. Near each jump the
-sum overshoots by about 9 %, however many terms you add: the Gibbs phenomenon.
+sum overshoots by about 9 % of the jump (the square peaks near 1.18 instead of
+1), however many terms you add: the Gibbs phenomenon.
 
 ```r
 ph <- accumulate_phase(note_to_freq("Eb4"), duration = 2)
@@ -99,7 +100,7 @@ per harmonic.
 | `baseline` | triangle: soft, flute-like | spectrum: odd harmonics, falling fast |
 | `square` | hollow, clarinet-like | spectrum: odd harmonics only |
 | `saw` | bright, buzzy | spectrum: every harmonic |
-| `phase90` | one tone, slightly wide | waveform: the right channel a quarter cycle ahead |
+| `phase90` | one tone, no longer centred (use headphones) | waveform: the right channel a quarter cycle ahead |
 
 ## Takeaways
 

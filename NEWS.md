@@ -7,6 +7,8 @@
 * `run.R`: demos return their signal; the loop calls `finish(x, name)` (no global).
 * Tests: short-note ADSR, per-sample phase step, mono-to-stereo PCM, WAV frame size,
   noise level; CI also parses `run.R`.
+* README and guide: install pkgload and testthat from Debian packages; guide
+  corrections (square start, dither, brown noise, octave formula, WAV header...).
 
 # Raudio 0.1.0
 

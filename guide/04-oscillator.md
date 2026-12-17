@@ -131,8 +131,9 @@ wave_sine <- function(phase) sin(phase)
 ```
 
 A sine contains a single frequency and nothing else. Every other waveform in
-Raudio reads the same phase, and is aligned on the sine: phase 0 is a zero
-crossing going up. So `phase0` means the same thing for every waveform.
+Raudio reads the same phase, and is aligned on the sine: at phase 0 the sine,
+the saw and the triangle cross zero going up, and the square starts its +1
+half. So `phase0` means the same thing for every waveform.
 
 A complete note, from name to speaker:
 
@@ -149,7 +150,7 @@ accumulate_phase(note_to_freq("Eb4"), duration = 2) |>   # 311 Hz, 2 s
 | Demo | Hear | See |
 |---|---|---|
 | `sine` | a pure, flat tone | spectrum: a single peak at 311 Hz |
-| `phase90` | one tone, slightly wide | waveform: the right channel peaks a quarter cycle before the left |
+| `phase90` | one tone, no longer centred (use headphones) | waveform: the right channel peaks a quarter cycle before the left |
 | `rate44k` | the same pitch as at 48 kHz | spectrum: the peak does not move; the step $\Delta\varphi$ did |
 | `sweep_saw` | a smooth glide from 100 Hz to 10 kHz | spectrogram: a curve rising steadily |
 

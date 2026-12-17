@@ -40,8 +40,8 @@ Raudio writes notes the way trackers do: a letter, an accidental, an octave.
 `"C-4"` (natural), `"F#4"` (sharp), `"Bb3"` (flat). Octaves follow the
 scientific convention: C4 is middle C (261.63 Hz), and A4 is 440 Hz.
 
-The note number is the octave times 12, plus the letter's place in the
-octave, plus the accidental:
+The note number is the octave plus one, times 12, plus the letter's place in
+the octave, plus the accidental (the "+ 1" makes the C of octave -1 note 0, as in MIDI):
 
 ```math
 m = 12\,(\text{octave} + 1) + \text{letter} + \text{accidental}
