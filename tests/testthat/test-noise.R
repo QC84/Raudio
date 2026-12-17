@@ -17,15 +17,21 @@ test_that("each color has its spectral slope (0, -3, -6 dB/octave)", {
   expect_lt(abs(db_per_octave(noise_colored(4, exponent = 0.5, sampling_freq = fs), fs) + 1.51), 0.5)
 })
 
-test_that("output length and range", {
+test_that("output length and level: -20 dBFS RMS, far from clipping", {
   set.seed(2)
   for (gen in list(noise_white, noise_pink, noise_brown)) {
     x <- gen(0.5, sampling_freq = 48000)
     expect_length(x, 24000)
-    expect_true(all(x >= -1 & x <= 1))
+    expect_lt(abs(level_db(x) + 20), 0.2)          # white: on average
+    expect_lt(max(abs(x)), 1)
   }
-  expect_equal(max(abs(noise_pink(0.5))),  1)     # peak-normalised
-  expect_equal(max(abs(noise_brown(0.5))), 1)
+  expect_equal(level_db(noise_pink(0.5)),  -20)    # colored: exactly
+  expect_equal(level_db(noise_brown(0.5)), -20)
+})
+
+test_that("the level does not depend on the duration", {
+  set.seed(5)
+  expect_equal(level_db(noise_brown(0.1)), level_db(noise_brown(2)))
 })
 
 test_that("nothing below f_min, no DC", {

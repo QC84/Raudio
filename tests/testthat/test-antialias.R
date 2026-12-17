@@ -22,6 +22,11 @@ test_that("corrections only touch the samples next to a jump or corner", {
   }
 })
 
+test_that("the phase step is read per sample, so sweeps are corrected too", {
+  ph <- accumulate_phase(c(480, 480, 960, 960), sampling_freq = 48000)
+  expect_equal(.cycle_step(ph), c(0.01, 0.01, 0.02, 0.02))
+})
+
 test_that("a jump landing exactly on a sample is set to its midpoint", {
   ph <- 2 * pi * c(0, 0.25, 0.5, 0.75)
   expect_equal(wave_square(ph), c(0, 1, 0, -1))

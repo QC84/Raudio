@@ -6,6 +6,9 @@ accumulate_phase <- function(freq, duration = NULL,
   if (length(freq) == 1) {
     if (is.null(duration)) stop("duration is required when freq is a single value", call. = FALSE)
     .check_number(duration, positive = TRUE)
+  } else if (!is.null(duration)) {
+    warning("duration ignored: freq has one value per sample, so length(freq) sets the length",
+            call. = FALSE)
   }
   .warn_nyquist(freq, sampling_freq)
 

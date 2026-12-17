@@ -1,3 +1,13 @@
+# Raudio (development version)
+
+* Noise generators return -20 dBFS RMS instead of a peak of 1: the level no longer
+  depends on the duration or the random draw, and L/R noises get the same gain.
+* `accumulate_phase()` warns at exactly Nyquist too, and when `duration` is ignored.
+* `inspect()` reuses `level_db()`; `biquad()` shows its filter types in its signature.
+* `run.R`: demos return their signal; the loop calls `finish(x, name)` (no global).
+* Tests: short-note ADSR, per-sample phase step, mono-to-stereo PCM, WAV frame size,
+  noise level; CI also parses `run.R`.
+
 # Raudio 0.1.0
 
 ## Sources

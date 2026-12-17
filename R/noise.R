@@ -1,4 +1,4 @@
-# Noise generators: random signals in [-1, 1], described by their spectrum.
+# Noise generators: random signals described by their spectrum.
 # "Color" = how power is spread over frequency (power spectral density, PSD):
 #   white: PSD flat     (same power per Hz)     ->  0 dB/octave, bright hiss
 #   pink : PSD ~ 1/f    (same power per octave) -> -3 dB/octave, "balanced"
@@ -6,6 +6,11 @@
 # Each octave holds twice as many Hz as the one below, so white puts 2x more
 # power in each octave up: that is why it sounds hissy.
 # Randomness comes from R's RNG: call set.seed() first for reproducible noise.
+# Level: every generator returns -20 dBFS RMS (Raudio's reference level), so the
+# level does not depend on the duration (colored: exactly; white: on average).
+# Gaussian peaks then sit around -7 dBFS: far from clipping.
+
+.noise_rms <- 0.1   # -20 dBFS
 
 .n_samples <- function(duration, sampling_freq) {
   .check_number(duration, positive = TRUE)
@@ -15,10 +20,11 @@
   n
 }
 
-# White: independent uniform samples in [-1, 1]. No sample depends on another,
-# so no frequency is favoured: flat spectrum.
+# White: independent uniform samples in [-a, a]. No sample depends on another,
+# so no frequency is favoured: flat spectrum. Uniform in [-a, a] has RMS a / sqrt(3).
 noise_white <- function(duration, sampling_freq = .fs()) {
-  stats::runif(.n_samples(duration, sampling_freq), -1, 1)
+  a <- sqrt(3) * .noise_rms
+  stats::runif(.n_samples(duration, sampling_freq), -a, a)
 }
 
 # Colored noise by spectral shaping (offline: whole signal at once).
@@ -26,10 +32,10 @@ noise_white <- function(duration, sampling_freq = .fs()) {
 #    imaginary parts = random amplitude AND random phase).
 # 2. Scale the bin at frequency f by f^(-exponent / 2): amplitude is the square
 #    root of power, so power follows 1 / f^exponent.
-# 3. Inverse FFT, keep the real part, normalise the peak to 1.
-# exponent: 0 = white (Gaussian), 1 = pink, 2 = brown; values in between work.
+# 3. Inverse FFT, keep the real part, scale to -20 dBFS RMS.
+# exponent: 0 = white (Gaussian, above f_min), 1 = pink, 2 = brown; values in between work.
 # f_min (Hz): bins below it are 0 (DC always is). Sub-audio power is inaudible
-# but would eat the headroom after peak normalisation.
+# but would take most of the RMS and leave the audible part quieter.
 noise_colored <- function(duration, exponent, f_min = 20, sampling_freq = .fs()) {
   n <- .n_samples(duration, sampling_freq)
   .check_number(exponent)
@@ -47,9 +53,9 @@ noise_colored <- function(duration, exponent, f_min = 20, sampling_freq = .fs())
   # With the negative bins empty, Re() of the inverse FFT is exactly the sum of
   # cosines we want (half the amplitude of the mirrored version; we normalise anyway).
   x <- Re(stats::fft(X, inverse = TRUE))[seq_len(n)]
-  peak <- max(abs(x))
-  if (peak == 0) stop("no frequency bin above f_min: lengthen duration or lower f_min", call. = FALSE)
-  x / peak
+  rms <- sqrt(mean(x^2))
+  if (rms == 0) stop("no frequency bin above f_min: lengthen duration or lower f_min", call. = FALSE)
+  x * .noise_rms / rms
 }
 
 noise_pink  <- function(duration, f_min = 20, sampling_freq = .fs())

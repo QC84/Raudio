@@ -1,6 +1,7 @@
 # to_pcm(): signal in [-1, 1] (vector = mono, matrix = one column per channel)
 # to raw interleaved little-endian PCM bytes. Format, channels and sampling
 # frequency are stored as attributes so play() can read them.
+# A vector with channels > 1 is copied to every channel (mono on all speakers).
 to_pcm <- function(x, format = c("s16", "s32", "f32"),
                    channels = if (is.matrix(x)) ncol(x) else 1,
                    sampling_freq = .fs()) {
