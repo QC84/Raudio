@@ -42,7 +42,7 @@ noise rising by 3 dB per octave.
 ## White noise: independent samples
 
 If every sample is drawn at random, independently of all the others, no
-frequency is favoured: the spectrum is flat. In `R/noise.R`:
+frequency is favoured: the spectrum is flat. In `R/noise_white.R`:
 
 ```r
 noise_white <- function(duration, sampling_freq = .opt_sampling_freq()) {

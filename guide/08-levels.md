@@ -62,7 +62,7 @@ square is 3 dB stronger. Comparing timbres fairly means matching RMS.
 ## Normalising
 
 To bring a signal to a target level, measure it, then apply the difference as
-a gain. From `R/levels.R`:
+a gain. From `R/level_db.R` and `R/normalize.R`:
 
 ```r
 level_db <- function(x, by = c("rms", "peak")) {
