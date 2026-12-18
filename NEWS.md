@@ -1,5 +1,8 @@
 # Raudio (development version)
 
+* One user-facing function per file in `R/`, named after the function; shared
+  internal helpers grouped by family (`checks.R`, `options.R`, `waveforms.R`,
+  `noise.R`). `filters.R` and `levels.R` are split up. No code changed.
 * Internal helpers follow one naming convention (see the headers of `R/checks.R`
   and `R/options.R`): `.check_<what>(x, ..., arg)`, `.warn_<what>()`, `.opt_<name>()`.
   `.fs()` is now `.opt_sampling_freq()`; new `.check_sampling_freq()`, `.check_flag()`,
