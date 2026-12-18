@@ -77,7 +77,7 @@ A biquad low-pass falls at 12 dB per octave beyond the cutoff; two in a row,
 
 ## The code
 
-The coefficients, from `R/filters.R` (low-pass row shown):
+The coefficients, from `R/biquad_coefs.R` (low-pass row shown):
 
 ```r
 w0    <- 2 * pi * freq / sampling_freq

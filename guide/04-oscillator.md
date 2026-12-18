@@ -124,7 +124,7 @@ cannot be represented and will alias (chapter 6).
 
 ## The sine
 
-The second job is now one line, in `R/waveforms.R`:
+The second job is now one line, in `R/wave_sine.R`:
 
 ```r
 wave_sine <- function(phase) sin(phase)

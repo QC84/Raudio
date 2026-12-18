@@ -60,7 +60,7 @@ them all, which makes it the richest raw material for filters (chapter 10).
 
 Rather than summing sines, Raudio draws each shape directly from the position
 in the cycle, $t = (\varphi / 2\pi) \bmod 1$, between 0 and 1. From
-`R/waveforms.R` (the naive shapes, before the anti-aliasing of chapter 6):
+`R/waveforms.R` and `R/wave_*.R` (the naive shapes, before the anti-aliasing of chapter 6):
 
 ```r
 .cycle_pos <- function(phase) (phase / (2 * pi)) %% 1   # position in cycle, [0, 1)

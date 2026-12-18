@@ -94,7 +94,7 @@ folder `Raudio` with:
 
 | Path | What it is |
 |---|---|
-| `R/` | the package code: one file per topic |
+| `R/` | the package code: one file per function (see step 8) |
 | `tests/` | automatic checks of that code |
 | `run.R` | the playground: all demos, by name |
 | `DEMOS.md` | what each demo shows |
@@ -169,6 +169,17 @@ lines are added, red lines removed.
    GitHub command line tool: `sudo apt install gh`, then `gh auth login`.
 5. Back on GitHub, a yellow banner offers **Compare & pull request**. Click it,
    say what you changed and why, and submit.
+
+Code layout in `R/`, so that every function is easy to find:
+
+- one user-facing function per file, named after it: `note_to_freq()` lives in
+  `R/note_to_freq.R`;
+- a small internal helper (name starting with a dot) used by one function only
+  stays in that function's file, e.g. `.seg()` in `R/apply_adsr.R`;
+- helpers shared by several functions are grouped in one file per family:
+  `R/checks.R` (`.check_*`, `.warn_*`), `R/options.R` (`.opt_*`),
+  `R/waveforms.R` (anti-aliasing), `R/noise.R` (noise level).
+  The header of each family file explains its rules.
 
 Found a bug, or have a question? Open the **Issues** tab, then **New issue**.
 
