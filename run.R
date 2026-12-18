@@ -10,7 +10,7 @@ ref_db <- -20                               # dBFS RMS of every source, before e
 # Every demo RETURNS its signal; the loop at the bottom hands it to finish().
 # A demo at another rate tags its signal: attr(x, "sampling_freq") <- fs.
 # Last step: stats, PCM, save out/<name>.wav, play.
-finish <- function(x, name, sampling_freq = .fs()) {
+finish <- function(x, name, sampling_freq = .opt_sampling_freq()) {
   dir.create("out", showWarnings = FALSE)
   x |> inspect(sampling_freq = sampling_freq, label = name) |>
     to_pcm(sampling_freq = sampling_freq) |>
@@ -26,7 +26,7 @@ naive <- function(wave) \(p) wave(p, antialias = FALSE)   # aliased version of a
 
 # Exponential sweep 100 Hz -> 10 kHz: aliases are heard as faint tones going DOWN
 make_sweep <- function(wave, level = ref_db) {
-  f <- 100 * 100^seq(0, 1, length.out = round(dur * .fs()))
+  f <- 100 * 100^seq(0, 1, length.out = round(dur * .opt_sampling_freq()))
   accumulate_phase(f) |> wave() |> normalize(level) |> apply_adsr()
 }
 
@@ -122,6 +122,6 @@ if (length(args) == 0) {
     message("== ", a, " ==")
     x  <- demos[[a]]()
     fs <- attr(x, "sampling_freq")
-    finish(x, a, sampling_freq = if (is.null(fs)) .fs() else fs)
+    finish(x, a, sampling_freq = if (is.null(fs)) .opt_sampling_freq() else fs)
   }
 }

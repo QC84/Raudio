@@ -4,11 +4,11 @@
 # A vector with channels > 1 is copied to every channel (mono on all speakers).
 to_pcm <- function(x, format = c("s16", "s32", "f32"),
                    channels = if (is.matrix(x)) ncol(x) else 1,
-                   sampling_freq = .fs()) {
+                   sampling_freq = .opt_sampling_freq()) {
   format <- match.arg(format)
   .check_numeric(x)
   .check_number(channels, positive = TRUE, whole = TRUE)
-  .check_number(sampling_freq, positive = TRUE, whole = TRUE)
+  .check_sampling_freq(sampling_freq)
 
   m <- if (is.matrix(x)) x else matrix(x, nrow = length(x), ncol = channels)
   if (ncol(m) != channels) stop("x has ", ncol(m), " columns but channels = ", channels, call. = FALSE)

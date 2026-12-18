@@ -45,7 +45,7 @@ If every sample is drawn at random, independently of all the others, no
 frequency is favoured: the spectrum is flat. In `R/noise.R`:
 
 ```r
-noise_white <- function(duration, sampling_freq = .fs()) {
+noise_white <- function(duration, sampling_freq = .opt_sampling_freq()) {
   a <- sqrt(3) * .noise_rms                    # .noise_rms = 0.1, i.e. -20 dBFS
   stats::runif(.n_samples(duration, sampling_freq), -a, a)
 }

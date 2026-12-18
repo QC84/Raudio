@@ -2,10 +2,8 @@
 # s16/s32 -> integer PCM (format tag 1), f32 -> IEEE float (format tag 3).
 # Format, channels and rate come from the PCM's attributes. Returns pcm invisibly.
 write_wav <- function(pcm, path) {
-  if (!is.raw(pcm) || is.null(attr(pcm, "format")) || is.null(attr(pcm, "channels")) ||
-      is.null(attr(pcm, "sampling_freq")))
-    stop("pcm must come from to_pcm()", call. = FALSE)
-  if (!is.character(path) || length(path) != 1) stop("path must be a single file path", call. = FALSE)
+  .check_pcm(pcm)
+  .check_string(path)
 
   fmt   <- attr(pcm, "format")
   ch    <- attr(pcm, "channels")

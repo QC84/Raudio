@@ -96,7 +96,7 @@ right |> normalize(-20) |> to_pcm() |> play()
 
 ```r
 accumulate_phase <- function(freq, duration = NULL,
-                             sampling_freq = .fs(), phase0 = 0) {
+                             sampling_freq = .opt_sampling_freq(), phase0 = 0) {
   n <- if (length(freq) > 1) length(freq) else round(duration * sampling_freq)
   step <- 2 * pi * rep_len(freq, n) / sampling_freq
   phase0 + c(0, cumsum(step[-n]))

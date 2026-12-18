@@ -12,17 +12,9 @@
 
 .noise_rms <- 0.1   # -20 dBFS
 
-.n_samples <- function(duration, sampling_freq) {
-  .check_number(duration, positive = TRUE)
-  .check_number(sampling_freq, positive = TRUE)
-  n <- round(duration * sampling_freq)
-  if (n < 1) stop("duration is too short: less than one sample", call. = FALSE)
-  n
-}
-
 # White: independent uniform samples in [-a, a]. No sample depends on another,
 # so no frequency is favoured: flat spectrum. Uniform in [-a, a] has RMS a / sqrt(3).
-noise_white <- function(duration, sampling_freq = .fs()) {
+noise_white <- function(duration, sampling_freq = .opt_sampling_freq()) {
   a <- sqrt(3) * .noise_rms
   stats::runif(.n_samples(duration, sampling_freq), -a, a)
 }
@@ -36,7 +28,7 @@ noise_white <- function(duration, sampling_freq = .fs()) {
 # exponent: 0 = white (Gaussian, above f_min), 1 = pink, 2 = brown; values in between work.
 # f_min (Hz): bins below it are 0 (DC always is). Sub-audio power is inaudible
 # but would take most of the RMS and leave the audible part quieter.
-noise_colored <- function(duration, exponent, f_min = 20, sampling_freq = .fs()) {
+noise_colored <- function(duration, exponent, f_min = 20, sampling_freq = .opt_sampling_freq()) {
   n <- .n_samples(duration, sampling_freq)
   .check_number(exponent)
   .check_number(f_min, non_negative = TRUE)
@@ -58,8 +50,8 @@ noise_colored <- function(duration, exponent, f_min = 20, sampling_freq = .fs())
   x * .noise_rms / rms
 }
 
-noise_pink  <- function(duration, f_min = 20, sampling_freq = .fs())
+noise_pink  <- function(duration, f_min = 20, sampling_freq = .opt_sampling_freq())
   noise_colored(duration, exponent = 1, f_min = f_min, sampling_freq = sampling_freq)
 
-noise_brown <- function(duration, f_min = 20, sampling_freq = .fs())
+noise_brown <- function(duration, f_min = 20, sampling_freq = .opt_sampling_freq())
   noise_colored(duration, exponent = 2, f_min = f_min, sampling_freq = sampling_freq)

@@ -1,5 +1,11 @@
 # Raudio (development version)
 
+* Internal helpers follow one naming convention (see the headers of `R/checks.R`
+  and `R/options.R`): `.check_<what>(x, ..., arg)`, `.warn_<what>()`, `.opt_<name>()`.
+  `.fs()` is now `.opt_sampling_freq()`; new `.check_sampling_freq()`, `.check_flag()`,
+  `.check_string()`, `.check_pcm()`; `.n_samples()` moved to `R/checks.R`.
+* Every `sampling_freq` must now be a whole number (it already had to be for
+  `to_pcm()`, `play()` and WAV files). `antialias` must be `TRUE` or `FALSE`.
 * Noise generators return -20 dBFS RMS instead of a peak of 1: the level no longer
   depends on the duration or the random draw, and L/R noises get the same gain.
 * `accumulate_phase()` warns at exactly Nyquist too, and when `duration` is ignored.
