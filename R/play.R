@@ -1,9 +1,8 @@
 # play(): send PCM bytes from to_pcm() to pw-play, report start, end and errors.
 # The rate comes from the PCM itself; pass sampling_freq only to override it (varispeed).
 play <- function(pcm, sampling_freq = attr(pcm, "sampling_freq")) {
-  if (!is.raw(pcm) || is.null(attr(pcm, "format")) || is.null(attr(pcm, "channels")))
-    stop("pcm must come from to_pcm()", call. = FALSE)
-  .check_number(sampling_freq, positive = TRUE, whole = TRUE)
+  .check_pcm(pcm)
+  .check_sampling_freq(sampling_freq)
   if (!nzchar(Sys.which("pw-play")))
     stop("pw-play not found: is PipeWire installed?", call. = FALSE)
 

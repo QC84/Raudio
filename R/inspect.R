@@ -1,5 +1,5 @@
 # inspect(): print a one-line summary of a signal, return it unchanged (pipe-friendly).
-inspect <- function(x, sampling_freq = .fs(), label = "raudio") {
+inspect <- function(x, sampling_freq = .opt_sampling_freq(), label = "raudio") {
   .check_numeric(x)
   n  <- if (is.matrix(x)) nrow(x) else length(x)
   ch <- if (is.matrix(x)) ncol(x) else 1

@@ -27,8 +27,11 @@ options(raudio.sampling_freq = 44100)   # CD rate
 Every function reads that default through a tiny helper in `R/options.R`:
 
 ```r
-.fs <- function() getOption("raudio.sampling_freq", 48000)
+.opt_sampling_freq <- function() getOption("raudio.sampling_freq", 48000)
 ```
+
+Every option gets such a helper, named `.opt_<name>()`, so one search
+(`git grep -n '\.opt_'`) finds every place that reads an option.
 
 ## The Nyquist frequency
 

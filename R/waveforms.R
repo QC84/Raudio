@@ -45,6 +45,7 @@
 wave_sine <- function(phase) sin(phase)        # no harmonics: nothing to fix
 
 wave_square <- function(phase, antialias = TRUE) {
+  .check_flag(antialias)
   t <- .cycle_pos(phase)
   y <- 2 * (t < 0.5) - 1                       # naive: +1 then -1
   if (!antialias) return(y)
@@ -54,6 +55,7 @@ wave_square <- function(phase, antialias = TRUE) {
 }
 
 wave_saw <- function(phase, antialias = TRUE) {
+  .check_flag(antialias)
   u <- (.cycle_pos(phase) + 0.5) %% 1          # 0 at the jump (t = 0.5)
   y <- 2 * u - 1                               # naive: ramp up, then drop
   if (!antialias) return(y)
@@ -61,6 +63,7 @@ wave_saw <- function(phase, antialias = TRUE) {
 }
 
 wave_triangle <- function(phase, antialias = TRUE) {
+  .check_flag(antialias)
   t <- .cycle_pos(phase)
   y <- 1 - 4 * abs(((t + 0.25) %% 1) - 0.5)    # naive
   if (!antialias) return(y)

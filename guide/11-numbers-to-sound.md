@@ -46,7 +46,7 @@ bytes `00 40`.
 ```r
 to_pcm <- function(x, format = c("s16", "s32", "f32"),
                    channels = if (is.matrix(x)) ncol(x) else 1,
-                   sampling_freq = .fs()) {
+                   sampling_freq = .opt_sampling_freq()) {
   format <- match.arg(format)
   m <- if (is.matrix(x)) x else matrix(x, nrow = length(x), ncol = channels)
   m[] <- pmin(pmax(m, -1), 1)                          # clip

@@ -16,12 +16,12 @@
 # out (a[1] == 1), plus the settings, so biquad_response() knows sampling_freq.
 biquad_coefs <- function(type = c("lowpass", "highpass", "bandpass", "notch",
                                   "peaking", "lowshelf", "highshelf"),
-                         freq, q = 1 / sqrt(2), db = 0, sampling_freq = .fs()) {
+                         freq, q = 1 / sqrt(2), db = 0, sampling_freq = .opt_sampling_freq()) {
   type <- match.arg(type)
   .check_number(freq, positive = TRUE)
   .check_number(q, positive = TRUE)
   .check_number(db)
-  .check_number(sampling_freq, positive = TRUE)
+  .check_sampling_freq(sampling_freq)
   if (freq >= sampling_freq / 2)
     stop("freq must be below Nyquist (sampling_freq / 2)", call. = FALSE)
 
@@ -83,6 +83,6 @@ apply_biquad <- function(x, coefs) {
 # biquad(): pipe-friendly shortcut, e.g. x |> biquad("lowpass", 800, q = 4)
 biquad <- function(x, type = c("lowpass", "highpass", "bandpass", "notch",
                               "peaking", "lowshelf", "highshelf"),
-                   freq, q = 1 / sqrt(2), db = 0, sampling_freq = .fs()) {
+                   freq, q = 1 / sqrt(2), db = 0, sampling_freq = .opt_sampling_freq()) {
   apply_biquad(x, biquad_coefs(type, freq, q, db, sampling_freq))
 }

@@ -14,7 +14,7 @@
 # If attack + decay overlap the release, they are cut short and the release starts from the level reached.
 # x: vector (mono) or matrix (one column per channel).
 apply_adsr <- function(x, attack = 0.01, decay = 0.1, sustain = 0.7, release = 0.2,
-                       curve = c("exp", "linear"), sampling_freq = .fs()) {
+                       curve = c("exp", "linear"), sampling_freq = .opt_sampling_freq()) {
   curve <- match.arg(curve)
   .check_numeric(x)
   .check_number(attack, non_negative = TRUE)
@@ -22,7 +22,7 @@ apply_adsr <- function(x, attack = 0.01, decay = 0.1, sustain = 0.7, release = 0
   .check_number(sustain, non_negative = TRUE)
   if (sustain > 1) stop("sustain must be in [0, 1]", call. = FALSE)
   .check_number(release, positive = TRUE)
-  .check_number(sampling_freq, positive = TRUE)
+  .check_sampling_freq(sampling_freq)
 
   n <- if (is.matrix(x)) nrow(x) else length(x)
   a <- round(attack * sampling_freq)
